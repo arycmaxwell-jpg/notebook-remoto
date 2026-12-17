@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Notebook">
+<link rel="apple-touch-icon" href="/icon.png">
+<title>Notebook Remoto</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#e8f0f2;
+    font-family:-apple-system,system-ui,sans-serif;position:fixed;inset:0}
+  #app{display:flex;flex-direction:column;height:100dvh}
+  #topo{display:flex;gap:6px;align-items:center;padding:8px 10px;background:#0d1520;z-index:6}
+  #topo b{font-size:15px;margin-right:auto;white-space:nowrap}
+  button{background:#1d2b3a;color:#e8f0f2;border:1px solid #2c4258;border-radius:9px;
+    padding:8px 10px;font-size:13px;white-space:nowrap}
+  button.on{background:#00a86b;border-color:#00a86b;color:#04150a;font-weight:700}
+  #wrap{position:relative;background:#000;overflow:hidden;flex:1;min-height:0}
+  #screen{width:100%;height:100%;object-fit:contain;display:block;touch-action:none}
+  #wrap.cheia{position:fixed;inset:0;z-index:50}
+  #wrap.girado #screen{transform:rotate(90deg) scale(1.78)}
+  @media (orientation:landscape){
+    #app{position:relative}
+    #wrap{position:absolute;inset:0}
+    #topo{position:absolute;top:0;left:0;right:0;padding:4px 8px;background:rgba(13,21,32,.82);z-index:7}
+    #rodape{position:absolute;bottom:0;left:0;right:0;padding:4px 8px;background:rgba(13,21,32,.82);z-index:7}
+    #topo b{display:none}
+    .folha{max-height:78dvh} .tecla{padding:7px 0}
+    .mouse{height:200px;width:140px} .mouse .esq,.mouse .dir{height:82px} .mouse .corpo{top:82px}
+  }
+  #sairCheia{display:none;position:fixed;top:12px;right:12px;z-index:51;background:rgba(20,32,46,.92)}
+  body.emCheia #sairCheia{display:block}
+  #rodape{display:flex;gap:6px;align-items:center;padding:8px 10px;background:#0d1520;z-index:6}
+  #keys{flex:1;min-width:0;background:#111923;color:#fff;border:1px solid #2c4258;
+    border-radius:9px;padding:9px 10px;font-size:15px}
+  .folha{display:none;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0d1520;
+    border-top:1px solid #2c4258;border-radius:18px 18px 0 0;padding:10px 10px calc(10px + env(safe-area-inset-bottom));
+    max-height:46dvh;overflow-y:auto;box-shadow:0 -12px 32px rgba(0,0,0,.55)}
+  .folha.aberta{display:block}
+  .folha .cab{display:flex;align-items:center;margin-bottom:8px}
+  .folha .cab b{font-size:14px;margin-right:auto}
+  .teclado{background:#141b24;border-radius:14px;padding:8px;box-shadow:inset 0 1px 0 #2a3644}
+  .fileira{display:flex;gap:4px;margin-bottom:4px}
+  .tecla{flex:1;background:linear-gradient(#2b3644,#1c2530);border:1px solid #0a0e13;border-bottom:3px solid #0a0e13;
+    border-radius:6px;color:#e8f0f2;font-size:12px;padding:8px 0;text-align:center;user-select:none;-webkit-user-select:none}
+  .tecla:active{background:#00a86b;color:#04150a}
+  .tecla.larga{flex:1.6}.tecla.espaco{flex:5}.tecla.on{background:#00a86b;color:#04150a;font-weight:700}
+  .atalhos{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .mouse{width:170px;height:260px;margin:4px auto;background:linear-gradient(#2b3644,#161e28);
+    border:2px solid #0a0e13;border-radius:85px 85px 80px 80px;position:relative;box-shadow:0 10px 24px rgba(0,0,0,.5);
+    touch-action:none;user-select:none;-webkit-user-select:none}
+  .mouse .esq,.mouse .dir{position:absolute;top:0;width:50%;height:105px;background:linear-gradient(#39465a,#232f3e)}
+  .mouse .esq{left:0;border-radius:85px 0 0 12px;border-right:1px solid #0a0e13}
+  .mouse .dir{right:0;border-radius:0 85px 12px 0}
+  .mouse .esq:active,.mouse .dir:active{background:#00a86b}
+  .mouse .roda{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:20px;height:52px;
+    background:#0d131b;border:2px solid #3d4c60;border-radius:10px;z-index:2}
+  .mouse .roda:active{background:#00a86b}
+  .mouse .corpo{position:absolute;left:0;right:0;top:105px;bottom:0;border-radius:0 0 80px 80px}
+  .mouse .rotulo{position:absolute;width:100%;text-align:center;color:#8fa6b8;font-size:11px;pointer-events:none}
+  .dica{text-align:center;color:#8fa6b8;font-size:12px;margin:6px 0 0}
+</style></head><body>
+<div id="app">
+  <div id="topo"><b>Notebook</b>
+    <button onclick="zoom(-0.5)">Zoom -</button>
+    <button onclick="zoom(0.5)">Zoom +</button>
+    <button onclick="qualidade()">Qualidade</button>
+    <button onclick="girar()">Girar</button><button onclick="telaCheia()">Tela cheia</button>
+  </div>
+  <div id="wrap"><img id="screen" alt="Tela do PC"></div>
+  <button id="sairCheia" onclick="telaCheia()">Sair</button>
+  <div id="rodape">
+    <button id="btnTeclado" onclick="folha('teclado')">Teclado</button>
+    <button id="btnMouse" onclick="folha('mouse')">Mouse</button>
+    <input id="keys" placeholder="Digitar no PC..." autocomplete="off">
+    <button onclick="enviarTexto()">Enviar</button>
+  </div>
+</div>
+
+<div class="folha" id="folhaTeclado">
+  <div class="cab"><b>Teclado</b><button onclick="folha('')">Fechar</button></div>
+  <div class="teclado" id="tecladoImg"></div>
+  <div class="atalhos">
+    <button onclick="atalho('ctrl','c')">Ctrl+C</button>
+    <button onclick="atalho('ctrl','v')">Ctrl+V</button>
+    <button onclick="atalho('ctrl','x')">Ctrl+X</button>
+    <button onclick="atalho('ctrl','z')">Ctrl+Z</button>
+    <button onclick="atalho('ctrl','a')">Ctrl+A</button>
+    <button onclick="atalho('ctrl','s')">Ctrl+S</button>
+    <button onclick="atalho('alt','tab')">Alt+Tab</button>
+    <button onclick="atalho('alt','f4')">Alt+F4</button>
+    <button onclick="atalho('win','d')">Win+D</button>
+    <button onclick="atalho('win','e')">Win+E</button>
+    <button onclick="atalho('win','l')">Win+L</button>
+  </div>
+</div>
+
+<div class="folha" id="folhaMouse">
+  <div class="cab"><b>Mouse</b><button onclick="folha('')">Fechar</button></div>
+  <div class="mouse">
+    <div class="esq" id="mEsq"></div>
+    <div class="dir" id="mDir"></div>
+    <div class="roda" id="mRoda"></div>
+    <div class="corpo" id="mCorpo"></div>
+    <div class="rotulo" style="top:44px">esq&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dir</div>
+    <div class="rotulo" style="bottom:26px">arraste aqui pra mover</div>
+  </div>
+  <p class="dica">Botoes clicam, rodinha rola, corpo arrasta o mouse.</p>
+</div>
+
+<script>
+let q=85, ultimoToque=0, arrastando=false, modsAtivos=[], escala=1, folhaAberta='';
+const img=document.getElementById('screen');
+async function post(url,dados){return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dados||{})});}
+function ligarTela(){img.src='/stream?q='+q+'&t='+Date.now();}
+function qualidade(){q=q>=80?35:(q>=55?80:55);ligarTela();}
+function zoom(d){escala=Math.min(4,Math.max(1,escala+d));
+  img.style.transform='scale('+escala+')';img.style.transformOrigin='center center';}
+function folha(nome){
+  folhaAberta=(folhaAberta===nome)?'':nome;
+  document.getElementById('folhaTeclado').classList.toggle('aberta',folhaAberta==='teclado');
+  document.getElementById('folhaMouse').classList.toggle('aberta',folhaAberta==='mouse');
+  document.getElementById('btnTeclado').classList.toggle('on',folhaAberta==='teclado');
+  document.getElementById('btnMouse').classList.toggle('on',folhaAberta==='mouse');
+  document.getElementById('wrap').style.marginBottom=folhaAberta?'46dvh':'0';
+}
+function girar(){document.getElementById('wrap').classList.toggle('girado');}
+function telaCheia(){
+  const w=document.getElementById('wrap');
+  const entrando=!w.classList.contains('cheia');
+  w.classList.toggle('cheia',entrando);
+  document.body.classList.toggle('emCheia',entrando);
+  if(entrando && w.requestFullscreen){w.requestFullscreen().catch(()=>{});}
+  if(!entrando && document.fullscreenElement){document.exitFullscreen().catch(()=>{});}
+}
+function pos(e){const r=img.getBoundingClientRect();const t=e.touches?e.touches[0]:e;
+  const nw=img.naturalWidth||16, nh=img.naturalHeight||9;
+  const escalaImg=Math.min(r.width/nw,r.height/nh);
+  const dw=nw*escalaImg, dh=nh*escalaImg;
+  const ox=r.left+(r.width-dw)/2, oy=r.top+(r.height-dh)/2;
+  let px=Math.min(1,Math.max(0,(t.clientX-ox)/dw)), py=Math.min(1,Math.max(0,(t.clientY-oy)/dh));
+  if(document.getElementById('wrap').classList.contains('girado')){const tmp=px;px=py;py=1-tmp;}
+  return {x:px,y:py};}
+img.addEventListener('touchstart',e=>{arrastando=false;post('/move',pos(e));},{passive:true});
+img.addEventListener('touchmove',e=>{arrastando=true;post('/move',pos(e));e.preventDefault();},{passive:false});
+img.addEventListener('touchend',e=>{
+  if(arrastando)return;
+  const agora=Date.now();
+  if(agora-ultimoToque<350)post('/double',{});
+  else post('/click',{button:'left'});
+  ultimoToque=agora;
+});
+function clicar(b){post('/click',{button:b});}
+function rolar(v){post('/scroll',{amount:v});}
+function mod(m){
+  const i=modsAtivos.indexOf(m);
+  if(i>=0)modsAtivos.splice(i,1);else modsAtivos.push(m);
+  document.querySelectorAll('.tecla[data-mod="'+m+'"]').forEach(x=>x.classList.toggle('on',modsAtivos.includes(m)));
+}
+function limparMods(){modsAtivos=[];document.querySelectorAll('.tecla.on').forEach(x=>x.classList.remove('on'));}
+function tecla(k){post('/key',{key:k,mods:modsAtivos.join(',')});limparMods();}
+function atalho(m,k){post('/key',{key:k,mods:m});}
+function enviarTexto(){const i=document.getElementById('keys');post('/type',{text:i.value});i.value='';}
+document.getElementById('keys').addEventListener('keydown',e=>{if(e.key==='Enter')enviarTexto();});
+
+const fileiras=[
+ [['Esc','esc'],['F1','f1'],['F2','f2'],['F3','f3'],['F4','f4'],['F5','f5'],['F6','f6'],['F7','f7'],['F8','f8'],['F9','f9'],['F10','f10'],['F11','f11'],['F12','f12']],
+ [['1'],['2'],['3'],['4'],['5'],['6'],['7'],['8'],['9'],['0'],['-'],['='],['Apagar','backspace','larga']],
+ [['Tab','tab','larga'],['q'],['w'],['e'],['r'],['t'],['y'],['u'],['i'],['o'],['p'],['Delete','delete']],
+ [['Caps','capslock','larga'],['a'],['s'],['d'],['f'],['g'],['h'],['j'],['k'],['l'],['Enter','enter','larga']],
+ [['Shift','mod-shift','larga'],['z'],['x'],['c'],['v'],['b'],['n'],['m'],[','],['.'],['Shift','mod-shift','larga']],
+ [['Ctrl','mod-ctrl','larga'],['Win','win'],['Alt','mod-alt'],['','space','espaco'],['Alt','mod-alt'],['Ctrl','mod-ctrl','larga'],['\u2190','left'],['\u2191','up'],['\u2193','down'],['\u2192','right']]
+];
+const kb=document.getElementById('tecladoImg');
+fileiras.forEach(f=>{
+  const linha=document.createElement('div');linha.className='fileira';
+  f.forEach(t=>{
+    const b=document.createElement('div');
+    b.className='tecla'+(t[2]?' '+t[2]:'');
+    b.textContent=t[0];
+    const acao=t[1]||t[0];
+    if(acao.startsWith('mod-')){b.dataset.mod=acao.slice(4);b.onclick=()=>mod(acao.slice(4));}
+    else if(acao.length===1){b.onclick=()=>{if(modsAtivos.length)tecla(acao);else post('/type',{text:acao});};}
+    else b.onclick=()=>tecla(acao);
+    linha.appendChild(b);
+  });
+  kb.appendChild(linha);
+});
+
+document.getElementById('mEsq').addEventListener('touchend',e=>{e.preventDefault();clicar('left');});
+document.getElementById('mDir').addEventListener('touchend',e=>{e.preventDefault();clicar('right');});
+document.getElementById('mRoda').addEventListener('touchend',e=>{e.preventDefault();
+  const r=e.target.getBoundingClientRect();const t=e.changedTouches[0];
+  rolar(t.clientY<r.top+r.height/2?500:-500);});
+let ultimoXY=null;
+const corpo=document.getElementById('mCorpo');
+corpo.addEventListener('touchstart',e=>{ultimoXY=e.touches[0];},{passive:true});
+corpo.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0];
+  if(ultimoXY)post('/moveRel',{dx:Math.round((t.clientX-ultimoXY.clientX)*3),
+    dy:Math.round((t.clientY-ultimoXY.clientY)*3)});
+  ultimoXY=t;},{passive:false});
+corpo.addEventListener('touchend',()=>{ultimoXY=null;});
+
+document.addEventListener('dblclick',e=>e.preventDefault());
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('touchmove',e=>{
+  if(!e.target.closest('.folha'))e.preventDefault();
+},{passive:false});
+
+ligarTela();
+</script></body></html>
