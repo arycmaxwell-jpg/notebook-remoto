@@ -172,10 +172,13 @@ img.addEventListener('touchend',e=>{
   if(arrastando)return;
   const agora=Date.now();
   if(agora-ultimoToque<350)post('/double',{});
-  else {const p=pos(e.changedTouches?{touches:e.changedTouches}:e);post('/click',{button:'left',x:p.x,y:p.y});}
+  else {const p=pos(e.changedTouches?{touches:e.changedTouches}:e);
+    post('/move',p);setTimeout(()=>post('/click',{button:'left',x:p.x,y:p.y}),120);
+    setTimeout(()=>post('/click',{button:'left',x:p.x,y:p.y}),320);}
   ultimoToque=agora;
 });
-function clicar(b){post('/click',{button:b});}
+function clicar(b){post('/click',{button:b});
+  setTimeout(()=>post('/click',{button:b}),180);}
 function rolar(v){post('/scroll',{amount:v});}
 function mod(m){
   const i=modsAtivos.indexOf(m);
