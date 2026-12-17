@@ -126,8 +126,8 @@ let ultimoXY=null;
 const corpo=document.getElementById('mCorpo');
 corpo.addEventListener('touchstart',e=>{const t=e.touches[0];ultimoXY={x:t.clientX,y:t.clientY};},{passive:true});
 corpo.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0];
-  if(ultimoXY)post('/moveRel',{dx:Math.round((t.clientX-ultimoXY.x)*5),
-    dy:Math.round((t.clientY-ultimoXY.y)*5)});
+  if(ultimoXY)post('/moveRel',{dx:Math.round((t.clientX-ultimoXY.x)*15),
+    dy:Math.round((t.clientY-ultimoXY.y)*15)});
   ultimoXY={x:t.clientX,y:t.clientY};},{passive:false});
 corpo.addEventListener('touchend',()=>{ultimoXY=null;});
 function zoom(d){escala=Math.min(4,Math.max(1,escala+d));
