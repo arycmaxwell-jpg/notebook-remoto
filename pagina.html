@@ -212,8 +212,10 @@ fileiras.forEach(f=>{
   kb.appendChild(linha);
 });
 
-document.getElementById('mEsq').addEventListener('touchstart',e=>{e.preventDefault();clicar('left');},{passive:false});
-document.getElementById('mDir').addEventListener('touchstart',e=>{e.preventDefault();clicar('right');},{passive:false});
+['touchstart','mousedown'].forEach(ev=>{
+ document.getElementById('mEsq').addEventListener(ev,e=>{e.preventDefault();clicar('left');},{passive:false});
+ document.getElementById('mDir').addEventListener(ev,e=>{e.preventDefault();clicar('right');},{passive:false});
+});
 document.getElementById('mRoda').addEventListener('touchend',e=>{e.preventDefault();
   const r=e.target.getBoundingClientRect();const t=e.changedTouches[0];
   rolar(t.clientY<r.top+r.height/2?500:-500);});
