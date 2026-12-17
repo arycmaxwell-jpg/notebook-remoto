@@ -59,7 +59,7 @@
     background:#0d131b;border:2px solid #3d4c60;border-radius:10px;z-index:2}
   .mouse .roda:active{background:#00a86b}
   .mouse .corpo{position:absolute;left:0;right:0;top:105px;bottom:0;border-radius:0 0 80px 80px}
-  .analogico{position:absolute;left:50%;top:128px;transform:translateX(-50%);width:104px;height:104px;
+  .analogico{position:absolute;left:50%;top:18px;transform:translateX(-50%);width:104px;height:104px;
     background:radial-gradient(circle,#0d131b 55%,#232f3e);border:2px solid #3d4c60;border-radius:50%;touch-action:none}
   .analogico .botao{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;
     background:radial-gradient(circle at 35% 30%,#4a5b70,#1c2530);border:2px solid #0a0e13;border-radius:50%}
@@ -132,7 +132,7 @@ function analogMover(t){
 }
 analogico.addEventListener('touchstart',e=>{e.preventDefault();analogMover(e.touches[0]);
   if(!analogTimer)analogTimer=setInterval(()=>{if(analogVetor&&(Math.abs(analogVetor.dx)>0.12||Math.abs(analogVetor.dy)>0.12))
-    post('/moveRel',{dx:Math.round(analogVetor.dx*22),dy:Math.round(analogVetor.dy*22)});},40);},{passive:false});
+    post('/moveRel',{dx:Math.round(analogVetor.dx*34),dy:Math.round(analogVetor.dy*34)});},40);},{passive:false});
 analogico.addEventListener('touchmove',e=>{e.preventDefault();analogMover(e.touches[0]);},{passive:false});
 function analogSoltar(){analogVetor=null;analogBotao.style.transform='';
   if(analogTimer){clearInterval(analogTimer);analogTimer=null;}}
