@@ -166,7 +166,7 @@ img.addEventListener('touchend',e=>{
   if(arrastando)return;
   const agora=Date.now();
   if(agora-ultimoToque<350)post('/double',{});
-  else post('/click',{button:'left'});
+  else {const p=pos(e.changedTouches?{touches:e.changedTouches}:e);post('/click',{button:'left',x:p.x,y:p.y});}
   ultimoToque=agora;
 });
 function clicar(b){post('/click',{button:b});}
