@@ -171,14 +171,13 @@ img.addEventListener('touchend',e=>{
   const agora=Date.now();
   if(agora-ultimoToque<350)post('/double',{});
   else {const p=pos(e.changedTouches?{touches:e.changedTouches}:e);
-    post('/move',p);setTimeout(()=>post('/click',{button:'left',x:p.x,y:p.y}),250);}
+    post('/click',{button:'left',x:p.x,y:p.y});}
   ultimoToque=agora;
 });
 function focoJogo(){post('/key',{key:'tab',mods:'alt'});
   setTimeout(()=>{post('/move',{x:0.5,y:0.5});
     setTimeout(()=>post('/click',{button:'left',x:0.5,y:0.5}),200);},400);}
-function clicar(b){post('/moveRel',{dx:1,dy:0});
-  setTimeout(()=>post('/click',{button:b}),250);}
+function clicar(b){post('/click',{button:b});}
 function rolar(v){post('/scroll',{amount:v});}
 function mod(m){
   const i=modsAtivos.indexOf(m);
