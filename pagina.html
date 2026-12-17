@@ -59,6 +59,10 @@
     background:#0d131b;border:2px solid #3d4c60;border-radius:10px;z-index:2}
   .mouse .roda:active{background:#00a86b}
   .mouse .corpo{position:absolute;left:0;right:0;top:105px;bottom:0;border-radius:0 0 80px 80px}
+  .analogico{position:absolute;left:50%;top:128px;transform:translateX(-50%);width:104px;height:104px;
+    background:radial-gradient(circle,#0d131b 55%,#232f3e);border:2px solid #3d4c60;border-radius:50%;touch-action:none}
+  .analogico .botao{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;
+    background:radial-gradient(circle at 35% 30%,#4a5b70,#1c2530);border:2px solid #0a0e13;border-radius:50%}
   .mouse .rotulo{position:absolute;width:100%;text-align:center;color:#8fa6b8;font-size:11px;pointer-events:none}
   .dica{text-align:center;color:#8fa6b8;font-size:12px;margin:6px 0 0}
 </style></head><body>
@@ -107,7 +111,7 @@
     <div class="rotulo" style="top:44px">esq&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dir</div>
     <div class="rotulo" style="bottom:26px">arraste aqui pra mover</div>
   </div>
-  <p class="dica">Botoes clicam, rodinha rola, corpo arrasta o mouse.</p>
+  <p class="dica">Botoes clicam, rodinha rola, analogico move o mouse.</p>
 </div>
 
 <script>
@@ -115,7 +119,26 @@ let q=60, ultimoToque=0, arrastando=false, modsAtivos=[], escala=1, folhaAberta=
 const img=document.getElementById('screen');
 async function post(url,dados){return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dados||{})});}
 function ligarTela(){img.src='/stream?q='+q+'&t='+Date.now();}
-function qualidade(){q=q>=80?35:(q>=55?80:55);ligarTela();}
+function qualidade(){q=q>=80?35:(q>=55?80:55);
+let analogVetor=null, analogTimer=null;
+const analogico=document.getElementById('analogico'), analogBotao=document.getElementById('analogBotao');
+function analogMover(t){
+  const r=analogico.getBoundingClientRect();
+  let dx=t.clientX-(r.left+r.width/2), dy=t.clientY-(r.top+r.height/2);
+  const max=r.width/2-10, dist=Math.hypot(dx,dy);
+  if(dist>max){dx=dx/dist*max;dy=dy/dist*max;}
+  analogBotao.style.transform='translate('+dx+'px,'+dy+'px)';
+  analogVetor={dx:dx/max,dy:dy/max};
+}
+analogico.addEventListener('touchstart',e=>{e.preventDefault();analogMover(e.touches[0]);
+  if(!analogTimer)analogTimer=setInterval(()=>{if(analogVetor&&(Math.abs(analogVetor.dx)>0.12||Math.abs(analogVetor.dy)>0.12))
+    post('/moveRel',{dx:Math.round(analogVetor.dx*22),dy:Math.round(analogVetor.dy*22)});},40);},{passive:false});
+analogico.addEventListener('touchmove',e=>{e.preventDefault();analogMover(e.touches[0]);},{passive:false});
+function analogSoltar(){analogVetor=null;analogBotao.style.transform='';
+  if(analogTimer){clearInterval(analogTimer);analogTimer=null;}}
+analogico.addEventListener('touchend',analogSoltar);
+analogico.addEventListener('touchcancel',analogSoltar);
+ligarTela();}
 function zoom(d){escala=Math.min(4,Math.max(1,escala+d));
   img.style.transform='scale('+escala+')';img.style.transformOrigin='center center';}
 function folha(nome){
@@ -183,7 +206,7 @@ fileiras.forEach(f=>{
     b.textContent=t[0];
     const acao=t[1]||t[0];
     if(acao.startsWith('mod-')){b.dataset.mod=acao.slice(4);b.onclick=()=>mod(acao.slice(4));}
-    else if(acao.length===1){b.onclick=()=>{if(modsAtivos.length)tecla(acao);else post('/type',{text:acao});};}
+    else if(acao.length===1){b.onclick=()=>tecla(acao);}
     else b.onclick=()=>tecla(acao);
     linha.appendChild(b);
   });
