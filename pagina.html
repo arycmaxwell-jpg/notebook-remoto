@@ -181,8 +181,11 @@ img.addEventListener('touchend',e=>{
 function focoJogo(){post('/key',{key:'tab',mods:'alt'});
   setTimeout(()=>{post('/move',{x:0.5,y:0.5});
     setTimeout(()=>post('/click',{button:'left',x:0.5,y:0.5}),200);},400);}
-function clicar(b){post('/click',{button:b});
-  setTimeout(()=>post('/click',{button:b}),180);}
+function clicar(b){post('/moveRel',{dx:2,dy:0});
+  setTimeout(()=>post('/moveRel',{dx:-2,dy:0}),60);
+  setTimeout(()=>post('/click',{button:b}),140);
+  setTimeout(()=>post('/click',{button:b}),340);
+  setTimeout(()=>post('/click',{button:b}),540);}
 function rolar(v){post('/scroll',{amount:v});}
 function mod(m){
   const i=modsAtivos.indexOf(m);
