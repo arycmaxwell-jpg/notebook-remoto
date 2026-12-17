@@ -119,7 +119,7 @@ let q=60, ultimoToque=0, arrastando=false, modsAtivos=[], escala=1, folhaAberta=
 const img=document.getElementById('screen');
 async function post(url,dados){return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dados||{})});}
 function ligarTela(){img.src='/stream?q='+q+'&t='+Date.now();}
-function qualidade(){q=q>=80?35:(q>=55?80:55);
+function qualidade(){q=q>=80?35:(q>=55?80:55);ligarTela();}
 
 let ultimoXY=null;
 const corpo=document.getElementById('mCorpo');
@@ -129,7 +129,6 @@ corpo.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0];
     dy:Math.round((t.clientY-ultimoXY.y)*5)});
   ultimoXY={x:t.clientX,y:t.clientY};},{passive:false});
 corpo.addEventListener('touchend',()=>{ultimoXY=null;});
-ligarTela();}
 function zoom(d){escala=Math.min(4,Math.max(1,escala+d));
   img.style.transform='scale('+escala+')';img.style.transformOrigin='center center';}
 function folha(nome){
