@@ -19,7 +19,8 @@
   #wrap{position:relative;background:#000;overflow:hidden;flex:1;min-height:0}
   #screen{width:100%;height:100%;object-fit:contain;display:block;touch-action:none}
   #wrap.cheia{position:fixed;inset:0;z-index:50}
-  #wrap.girado #screen{transform:rotate(90deg) scale(1.78)}
+  #wrap.girado #screen{position:absolute;top:50%;left:50%;width:100dvh;height:100dvw;
+    transform:translate(-50%,-50%) rotate(90deg)}
   @media (orientation:landscape){
     #app{position:relative}
     #wrap{position:absolute;inset:0}
