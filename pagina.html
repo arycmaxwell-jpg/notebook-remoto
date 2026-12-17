@@ -71,8 +71,8 @@
   <div id="topo"><b>Notebook</b>
     <button onclick="zoom(-0.5)">Zoom -</button>
     <button onclick="zoom(0.5)">Zoom +</button>
-    <button onclick="qualidade()">Qualidade</button><button id="btnAjuste" onclick="ajuste()">Ajuste 100%</button>
-    <button onclick="girar()">Girar</button><button onclick="location.reload(true)">Recarregar</button><button onclick="focoJogo()">Foco jogo</button><button onclick="telaCheia()">Tela cheia</button>
+    <button onclick="qualidade()">Qualidade</button>
+    <button onclick="girar()">Girar</button><button onclick="telaCheia()">Tela cheia</button>
   </div>
   <div id="wrap"><img id="screen" alt="Tela do PC"></div>
   <button id="sairCheia" onclick="telaCheia()">Sair</button>
@@ -150,44 +150,8 @@ function telaCheia(){
   if(entrando && w.requestFullscreen){w.requestFullscreen().catch(()=>{});}
   if(!entrando && document.fullscreenElement){document.exitFullscreen().catch(()=>{});}
 }
-let fatorAjuste=1;localStorage.removeItem('ajusteMouse');
-function ajuste(){const opcoes=[1,1.25,0.8,1.5,0.67];
-  fatorAjuste=opcoes[(opcoes.indexOf(fatorAjuste)+1)%opcoes.length];
-  localStorage.setItem('ajusteMouse',fatorAjuste);
-  document.getElementById('btnAjuste').textContent='Ajuste '+Math.round(fatorAjuste*100)+'%';}
-document.getElementById('btnAjuste').textContent='Ajuste '+Math.round(fatorAjuste*100)+'%';
-function pos(e){const r=img.getBoundingClientRect();const t=e.touches?e.touches[0]:e;
-  const nw=img.naturalWidth||16, nh=img.naturalHeight||9;
-  const esc=Math.min(r.width/nw,r.height/nh);
-  const dw=nw*esc, dh=nh*esc;
-  const ox=r.left+(r.width-dw)/2, oy=r.top+(r.height-dh)/2;
-  let px=Math.min(1,Math.max(0,(t.clientX-ox)/dw));
-  let py=Math.min(1,Math.max(0,(t.clientY-oy)/dh));
-  if(document.body.classList.contains('girado')){const tmp=px;px=py;py=1-tmp;}
-  return {x:Math.min(1,px*fatorAjuste),y:Math.min(1,py*fatorAjuste)};}
-let toqueInicio=null;
-img.addEventListener('touchstart',e=>{arrastando=false;toqueInicio=e.touches[0];post('/move',pos(e));},{passive:true});
-img.addEventListener('touchmove',e=>{const t=e.touches[0];
-  if(toqueInicio&&Math.hypot(t.clientX-toqueInicio.clientX,t.clientY-toqueInicio.clientY)>12)arrastando=true;
-  post('/move',pos(e));e.preventDefault();},{passive:false});
-img.addEventListener('touchend',e=>{
-  if(arrastando)return;
-  const agora=Date.now();
-  if(agora-ultimoToque<350)post('/double',{});
-  else {const p=pos(e.changedTouches?{touches:e.changedTouches}:e);
-    post('/click',{button:'left',x:p.x,y:p.y});}
-  ultimoToque=agora;
-});
-function focoJogo(){post('/key',{key:'tab',mods:'alt'});
-  setTimeout(()=>{post('/move',{x:0.5,y:0.5});
-    setTimeout(()=>post('/click',{button:'left',x:0.5,y:0.5}),200);},400);}
-function clicar(b){post('/click',{button:b});}
-function rolar(v){post('/scroll',{amount:v});}
-function mod(m){
-  const i=modsAtivos.indexOf(m);
-  if(i>=0)modsAtivos.splice(i,1);else modsAtivos.push(m);
-  document.querySelectorAll('.tecla[data-mod="'+m+'"]').forEach(x=>x.classList.toggle('on',modsAtivos.includes(m)));
-}
+let fatorAjuste=1;);
+
 function limparMods(){modsAtivos=[];document.querySelectorAll('.tecla.on').forEach(x=>x.classList.remove('on'));}
 function tecla(k){post('/key',{key:k,mods:modsAtivos.join(',')});limparMods();}
 function atalho(m,k){post('/key',{key:k,mods:m});}
