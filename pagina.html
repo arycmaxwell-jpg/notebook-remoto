@@ -158,8 +158,11 @@ function pos(e){const r=img.getBoundingClientRect();const t=e.touches?e.touches[
   let px=Math.min(1,Math.max(0,(t.clientX-ox)/dw)), py=Math.min(1,Math.max(0,(t.clientY-oy)/dh));
   if(document.body.classList.contains('girado')){const tmp=px;px=py;py=1-tmp;}
   return {x:px,y:py};}
-img.addEventListener('touchstart',e=>{arrastando=false;post('/move',pos(e));},{passive:true});
-img.addEventListener('touchmove',e=>{arrastando=true;post('/move',pos(e));e.preventDefault();},{passive:false});
+let toqueInicio=null;
+img.addEventListener('touchstart',e=>{arrastando=false;toqueInicio=e.touches[0];post('/move',pos(e));},{passive:true});
+img.addEventListener('touchmove',e=>{const t=e.touches[0];
+  if(toqueInicio&&Math.hypot(t.clientX-toqueInicio.clientX,t.clientY-toqueInicio.clientY)>12)arrastando=true;
+  post('/move',pos(e));e.preventDefault();},{passive:false});
 img.addEventListener('touchend',e=>{
   if(arrastando)return;
   const agora=Date.now();
@@ -204,8 +207,8 @@ fileiras.forEach(f=>{
   kb.appendChild(linha);
 });
 
-document.getElementById('mEsq').addEventListener('touchend',e=>{e.preventDefault();clicar('left');});
-document.getElementById('mDir').addEventListener('touchend',e=>{e.preventDefault();clicar('right');});
+document.getElementById('mEsq').addEventListener('touchstart',e=>{e.preventDefault();clicar('left');},{passive:false});
+document.getElementById('mDir').addEventListener('touchstart',e=>{e.preventDefault();clicar('right');},{passive:false});
 document.getElementById('mRoda').addEventListener('touchend',e=>{e.preventDefault();
   const r=e.target.getBoundingClientRect();const t=e.changedTouches[0];
   rolar(t.clientY<r.top+r.height/2?500:-500);});
