@@ -107,11 +107,11 @@
     <div class="esq" id="mEsq"></div>
     <div class="dir" id="mDir"></div>
     <div class="roda" id="mRoda"></div>
-    <div class="corpo"><div class="analogico" id="analogico"><div class="botao" id="analogBotao"></div></div></div>
+    <div class="corpo" id="mCorpo"></div>
     <div class="rotulo" style="top:44px">esq&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dir</div>
     <div class="rotulo" style="bottom:26px">arraste aqui pra mover</div>
   </div>
-  <p class="dica">Botoes clicam, rodinha rola, analogico move o mouse.</p>
+  <p class="dica">Botoes clicam, rodinha rola, arraste aqui pra mover.</p>
 </div>
 
 <script>
@@ -120,24 +120,15 @@ const img=document.getElementById('screen');
 async function post(url,dados){return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dados||{})});}
 function ligarTela(){img.src='/stream?q='+q+'&t='+Date.now();}
 function qualidade(){q=q>=80?35:(q>=55?80:55);
-let analogVetor=null, analogTimer=null;
-const analogico=document.getElementById('analogico'), analogBotao=document.getElementById('analogBotao');
-function analogMover(t){
-  const r=analogico.getBoundingClientRect();
-  let dx=t.clientX-(r.left+r.width/2), dy=t.clientY-(r.top+r.height/2);
-  const max=r.width/2-10, dist=Math.hypot(dx,dy);
-  if(dist>max){dx=dx/dist*max;dy=dy/dist*max;}
-  analogBotao.style.transform='translate('+dx+'px,'+dy+'px)';
-  analogVetor={dx:dx/max,dy:dy/max};
-}
-analogico.addEventListener('touchstart',e=>{e.preventDefault();analogMover(e.touches[0]);
-  if(!analogTimer)analogTimer=setInterval(()=>{if(analogVetor&&(Math.abs(analogVetor.dx)>0.12||Math.abs(analogVetor.dy)>0.12))
-    post('/moveRel',{dx:Math.round(analogVetor.dx*34),dy:Math.round(analogVetor.dy*34)});},40);},{passive:false});
-analogico.addEventListener('touchmove',e=>{e.preventDefault();analogMover(e.touches[0]);},{passive:false});
-function analogSoltar(){analogVetor=null;analogBotao.style.transform='';
-  if(analogTimer){clearInterval(analogTimer);analogTimer=null;}}
-analogico.addEventListener('touchend',analogSoltar);
-analogico.addEventListener('touchcancel',analogSoltar);
+
+let ultimoXY=null;
+const corpo=document.getElementById('mCorpo');
+corpo.addEventListener('touchstart',e=>{ultimoXY=e.touches[0];},{passive:true});
+corpo.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0];
+  if(ultimoXY)post('/moveRel',{dx:Math.round((t.clientX-ultimoXY.clientX)*3),
+    dy:Math.round((t.clientY-ultimoXY.clientY)*3)});
+  ultimoXY=t;},{passive:false});
+corpo.addEventListener('touchend',()=>{ultimoXY=null;});
 ligarTela();}
 function zoom(d){escala=Math.min(4,Math.max(1,escala+d));
   img.style.transform='scale('+escala+')';img.style.transformOrigin='center center';}
