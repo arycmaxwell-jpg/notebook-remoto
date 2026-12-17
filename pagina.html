@@ -107,7 +107,7 @@
     <div class="esq" id="mEsq"></div>
     <div class="dir" id="mDir"></div>
     <div class="roda" id="mRoda"></div>
-    <div class="corpo" id="mCorpo"></div>
+    <div class="corpo"><div class="analogico" id="analogico"><div class="botao" id="analogBotao"></div></div></div>
     <div class="rotulo" style="top:44px">esq&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;dir</div>
     <div class="rotulo" style="bottom:26px">arraste aqui pra mover</div>
   </div>
@@ -218,14 +218,6 @@ document.getElementById('mDir').addEventListener('touchend',e=>{e.preventDefault
 document.getElementById('mRoda').addEventListener('touchend',e=>{e.preventDefault();
   const r=e.target.getBoundingClientRect();const t=e.changedTouches[0];
   rolar(t.clientY<r.top+r.height/2?500:-500);});
-let ultimoXY=null;
-const corpo=document.getElementById('mCorpo');
-corpo.addEventListener('touchstart',e=>{ultimoXY=e.touches[0];},{passive:true});
-corpo.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0];
-  if(ultimoXY)post('/moveRel',{dx:Math.round((t.clientX-ultimoXY.clientX)*3),
-    dy:Math.round((t.clientY-ultimoXY.clientY)*3)});
-  ultimoXY=t;},{passive:false});
-corpo.addEventListener('touchend',()=>{ultimoXY=null;});
 
 document.addEventListener('dblclick',e=>e.preventDefault());
 document.addEventListener('gesturestart',e=>e.preventDefault());
