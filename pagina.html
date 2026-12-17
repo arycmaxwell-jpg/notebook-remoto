@@ -71,7 +71,7 @@
     <button onclick="zoom(-0.5)">Zoom -</button>
     <button onclick="zoom(0.5)">Zoom +</button>
     <button onclick="qualidade()">Qualidade</button><button id="btnAjuste" onclick="ajuste()">Ajuste 100%</button>
-    <button onclick="girar()">Girar</button><button onclick="location.reload(true)">Recarregar</button><button onclick="telaCheia()">Tela cheia</button>
+    <button onclick="girar()">Girar</button><button onclick="location.reload(true)">Recarregar</button><button onclick="focoJogo()">Foco jogo</button><button onclick="telaCheia()">Tela cheia</button>
   </div>
   <div id="wrap"><img id="screen" alt="Tela do PC"></div>
   <button id="sairCheia" onclick="telaCheia()">Sair</button>
@@ -177,6 +177,9 @@ img.addEventListener('touchend',e=>{
     setTimeout(()=>post('/click',{button:'left',x:p.x,y:p.y}),320);}
   ultimoToque=agora;
 });
+function focoJogo(){post('/key',{key:'tab',mods:'alt'});
+  setTimeout(()=>{post('/move',{x:0.5,y:0.5});
+    setTimeout(()=>post('/click',{button:'left',x:0.5,y:0.5}),200);},400);}
 function clicar(b){post('/click',{button:b});
   setTimeout(()=>post('/click',{button:b}),180);}
 function rolar(v){post('/scroll',{amount:v});}
