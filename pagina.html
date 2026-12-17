@@ -115,7 +115,7 @@
 </div>
 
 <script>
-let q=60, ultimoToque=0, arrastando=false, modsAtivos=[], escala=1, folhaAberta='';
+let q=85, ultimoToque=0, arrastando=false, modsAtivos=[], escala=1, folhaAberta='';
 const img=document.getElementById('screen');
 async function post(url,dados){return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dados||{})});}
 function ligarTela(){img.src='/stream?q='+q+'&t='+Date.now();}
