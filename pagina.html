@@ -68,7 +68,7 @@
   .dica{text-align:center;color:#8fa6b8;font-size:12px;margin:6px 0 0}
 </style></head><body>
 <div id="app">
-  <div id="topo"><b>Notebook ✓</b>
+  <div id="topo"><b>Notebook ✓2</b>
     <button onclick="zoom(-0.5)">Zoom -</button>
     <button onclick="zoom(0.5)">Zoom +</button>
     <button onclick="qualidade()">Qualidade</button>
@@ -118,7 +118,39 @@
 <script>
 let q=85, ultimoToque=0, arrastando=false, modsAtivos=[], escala=1, folhaAberta='';
 const img=document.getElementById('screen');
-async function post(url,dados){return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dados||{})});}
+// Fila unica de comandos: um de cada vez, na ordem. Sem isso, arrastar
+// disparava dezenas de pedidos ao mesmo tempo e eles chegavam fora de
+// ordem no PC (cada pedido roda numa thread la), entao o ponteiro
+// voltava pra tras e o clique caia onde ele estava antes - no Roblox
+// isso prendia o ponteiro no canto. Fora do jogo o Windows disfarcava.
+let fila=Promise.resolve();
+function enfileirar(fn){fila=fila.then(fn,fn);return fila;}
+function enviar(url,dados){return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dados||{})}).catch(()=>{});}
+function post(url,dados){return enfileirar(()=>enviar(url,dados));}
+function espera(ms){return new Promise(r=>setTimeout(r,ms));}
+// Arrastar: so manda a posicao mais recente, descartando as do meio.
+let movePendente=null,moveAgendado=false;
+function postMove(p){
+  movePendente=p;
+  if(moveAgendado)return;
+  moveAgendado=true;
+  enfileirar(async()=>{
+    while(movePendente){const atual=movePendente;movePendente=null;await enviar('/move',atual);}
+    moveAgendado=false;
+  });
+}
+// Mouse desenhado: soma os deslocamentos e manda um pedido so por vez.
+let relPendente=null,relAgendado=false;
+function postMoveRel(dx,dy){
+  if(!relPendente)relPendente={dx:0,dy:0};
+  relPendente.dx+=dx;relPendente.dy+=dy;
+  if(relAgendado)return;
+  relAgendado=true;
+  enfileirar(async()=>{
+    while(relPendente){const atual=relPendente;relPendente=null;await enviar('/moveRel',atual);}
+    relAgendado=false;
+  });
+}
 function ligarTela(){img.src='/stream?q='+q+'&t='+Date.now();}
 img.addEventListener('error',()=>setTimeout(ligarTela,2000));
 function recarregar(){location.href=location.pathname+'?v='+Date.now();}
@@ -128,8 +160,8 @@ let ultimoXY=null;
 const corpo=document.getElementById('mCorpo');
 corpo.addEventListener('touchstart',e=>{const t=e.touches[0];ultimoXY={x:t.clientX,y:t.clientY};},{passive:true});
 corpo.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0];
-  if(ultimoXY)post('/moveRel',{dx:Math.round((t.clientX-ultimoXY.x)*3),
-    dy:Math.round((t.clientY-ultimoXY.y)*3)});
+  if(ultimoXY)postMoveRel(Math.round((t.clientX-ultimoXY.x)*3),
+    Math.round((t.clientY-ultimoXY.y)*3));
   ultimoXY={x:t.clientX,y:t.clientY};},{passive:false});
 corpo.addEventListener('touchend',()=>{ultimoXY=null;});
 function zoom(d){escala=Math.min(4,Math.max(1,escala+d));
@@ -168,7 +200,16 @@ function pos(t){
   return girado?{x:v,y:1-u}:{x:u,y:v};
 }
 // Toque direto = clique normal, igual mouse: um clique so, no lugar tocado.
+// Mas em duas etapas separadas: primeiro o ponteiro vai pro lugar e espera
+// um instante (pro jogo registrar a posicao nova), depois clica onde o
+// ponteiro ja esta. Teleportar e clicar no mesmo pedido fazia o Roblox
+// clicar na posicao antiga do ponteiro dele.
 // Arrastar move o ponteiro sem clicar.
+async function clicarNoPonto(p){
+  await post('/move',p);
+  await espera(180);
+  await post('/click',{button:'left'});
+}
 let toqueInicio=null;
 img.addEventListener('touchstart',e=>{
   const t=e.touches[0];
@@ -179,13 +220,12 @@ img.addEventListener('touchmove',e=>{
   e.preventDefault();
   const t=e.touches[0];
   if(toqueInicio && Math.hypot(t.clientX-toqueInicio.x,t.clientY-toqueInicio.y)>12)arrastando=true;
-  if(arrastando)post('/move',pos(t));
+  if(arrastando)postMove(pos(t));
 },{passive:false});
 img.addEventListener('touchend',e=>{
   const t=e.changedTouches[0];
   if(!arrastando){
-    const p=pos(t);
-    post('/click',{button:'left',x:p.x,y:p.y});
+    clicarNoPonto(pos(t));
   }
   toqueInicio=null;arrastando=false;
 });
