@@ -1,0 +1,14 @@
+# Lendas Pixel — atualização automática
+
+Esta pasta guarda a versão atual do jogo para o atualizador automático.
+
+- `versao.txt` — número da versão atual (primeira linha: versão, nome, nº de partes).
+- `Lendas-Pixel.pck.b64.parte0..N` — o arquivo do jogo (Lendas-Pixel.pck) em base64, dividido em partes.
+- `sha256.txt` — impressão digital do .pck, para conferir se baixou certo.
+
+Os arquivos `.bat` do jogo verificam esta pasta ao abrir: se houver
+versão nova, baixam e atualizam sozinhos. Sem internet, o jogo abre
+com a versão que já está no PC.
+
+Para publicar uma etapa nova: subir o novo `Lendas-Pixel.pck.b64.parte0..N`,
+atualizar `sha256.txt` e aumentar o número em `versao.txt`.
